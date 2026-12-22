@@ -111,6 +111,13 @@
     if (unsaved.length) {
       const photos = unsaved.filter((j) => j.kind === 'photo').length;
       const videos = unsaved.length - photos;
+      if (engine.toPhotos) {
+        return {
+          label: unsaved.length === 1 ? 'Save to Photos' : `Save all ${unsaved.length} to Photos`,
+          sub: '',
+          act: () => engine.saveAll(),
+        };
+      }
       return {
         label: unsaved.length === 1 ? 'Save' : `Save all ${unsaved.length}`,
         sub: photos > 1 ? (videos ? `${photos} photos zipped` : 'as zip') : '',
@@ -203,7 +210,10 @@
       {#if engine.jobs.length && primary.act !== pick}
         <button type="button" class="link-btn add" onclick={pick}>Add files</button>
       {/if}
-      {#if notice}<p class="notice" role="status">{notice}</p>{/if}
+      {#if engine.toPhotos && engine.finished.some((j) => !j.saved)}
+        <p class="notice">In the share sheet, choose Save Image or Save Video to put it in Photos.</p>
+      {/if}
+      {#if engine.notice || notice}<p class="notice" role="status">{engine.notice || notice}</p>{/if}
     </div>
   </aside>
 </main>

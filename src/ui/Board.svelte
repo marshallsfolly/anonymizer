@@ -19,7 +19,7 @@
       case 'review':
         return j.regions.length ? 'Check, then anonymize' : 'No heads found: check by eye';
       case 'done':
-        return j.saved ? 'Saved' : 'Ready to save';
+        return j.saved ? (engine.toPhotos ? 'Saved to Photos' : 'Saved') : 'Ready to save';
       case 'canceled':
         return 'Stopped';
       case 'error':
@@ -86,7 +86,9 @@
             <td class="actions">
               <div class="acts">
                 {#if j.state === 'done'}
-                  <button type="button" class="link-btn" onclick={() => engine.save(j)}>Save</button>
+                  <button type="button" class="link-btn" onclick={() => engine.save(j)}>
+                    {engine.toPhotos ? 'Save to Photos' : 'Save'}
+                  </button>
                   {#if engine.canShare(j)}
                     <button type="button" class="link-btn" onclick={() => engine.share(j)}>Share</button>
                   {/if}

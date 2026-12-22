@@ -57,7 +57,8 @@ export async function reviewBitmap(img: LoadedImage, maxSide = 1600): Promise<Im
 
 function outputType(input: string): { type: string; ext: string; quality?: number } {
   if (input === 'image/png' || input === 'image/gif') return { type: 'image/png', ext: 'png' };
-  if (input === 'image/webp') return { type: 'image/webp', ext: 'webp', quality: 0.92 };
+  // Photos on iPhone may refuse WebP; JPEG always saves.
+  if (input === 'image/webp' && !IOS) return { type: 'image/webp', ext: 'webp', quality: 0.92 };
   return { type: 'image/jpeg', ext: 'jpg', quality: 0.92 };
 }
 

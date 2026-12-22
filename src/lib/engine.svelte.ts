@@ -2,6 +2,7 @@ import { downloadZip } from 'client-zip';
 import type { Request, Response, Stage } from '../engine/protocol';
 import { DEFAULT_SETTINGS, type Region, type Settings } from '../engine/types';
 import { haptic } from './haptics';
+import { canShareFiles, isIOS } from './platform';
 
 export type JobKind = 'photo' | 'video';
 export type JobState = 'waiting' | 'scanning' | 'review' | 'tracking' | 'rendering' | 'done' | 'error' | 'canceled';
@@ -96,6 +97,10 @@ export class Engine {
   /** Polite screen-reader announcements for milestones. */
   announcement = $state('');
   offlineReady = $state(false);
+  /** A save problem to show beside the primary action. */
+  notice = $state('');
+  /** iPhone and iPad save through the share sheet into Photos. */
+  readonly toPhotos = isIOS;
 
   private worker: Worker | null = null;
 
@@ -211,14 +216,38 @@ export class Engine {
     this.add([j.file]);
   }
 
+  /**
+   * Must run straight from a tap: the share sheet needs the user's gesture,
+   * so nothing here awaits before calling it.
+   */
   save(j: Job): void {
     if (!j.output) return;
+    this.notice = '';
+    if (this.toPhotos && canShareFiles([j.output])) {
+      this.shareToPhotos([j]);
+      return;
+    }
     download(j.output);
     j.saved = true;
   }
 
+  /** A separate Share action; on iPhone Save already is the share sheet. */
   canShare(j: Job): boolean {
-    return !!j.output && typeof navigator.canShare === 'function' && navigator.canShare({ files: [j.output] });
+    return !this.toPhotos && !!j.output && canShareFiles([j.output]);
+  }
+
+  private shareToPhotos(jobs: Job[]): void {
+    navigator.share({ files: jobs.map((j) => j.output!) }).then(
+      () => {
+        for (const j of jobs) j.saved = true;
+        haptic('success');
+      },
+      (e: unknown) => {
+        if ((e as Error)?.name === 'AbortError') return;
+        this.notice = 'The share sheet could not open. Use Save to Photos on each row.';
+        haptic('error');
+      },
+    );
   }
 
   async share(j: Job): Promise<void> {
@@ -234,6 +263,15 @@ export class Engine {
   async saveAll(): Promise<void> {
     const done = this.finished;
     if (done.length === 1) return this.save(done[0]);
+    this.notice = '';
+    if (this.toPhotos) {
+      // One share sheet for everything: "Save N Items" puts them all in Photos.
+      const todo = done.filter((j) => !j.saved);
+      const batch = todo.length ? todo : done;
+      if (canShareFiles(batch.map((j) => j.output!))) this.shareToPhotos(batch);
+      else this.notice = 'Too many files to hand over at once. Use Save to Photos on each row.';
+      return;
+    }
     // Photos go into one zip; videos are too large to bundle and save one by one.
     const photos = done.filter((j) => j.kind === 'photo');
     const videos = done.filter((j) => j.kind === 'video');

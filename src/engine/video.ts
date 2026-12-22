@@ -1,6 +1,8 @@
 import {
   ALL_FORMATS,
   BlobSource,
+  getFirstEncodableAudioCodec,
+  getFirstEncodableVideoCodec,
   CanvasSink,
   Conversion,
   Input,
@@ -169,6 +171,20 @@ export async function runVideo(
     target: new StreamTarget(out.stream as WritableStream, { chunked: true, chunkSize: 8 * 1024 * 1024 }),
   });
 
+  // Photos on iPhone only takes video it plays natively: H.264 (or HEVC)
+  // with AAC audio. Prefer those whenever this browser can encode them; AAC
+  // from the source is then copied untouched.
+  const videoCodec =
+    (await getFirstEncodableVideoCodec(['avc', 'hevc'], { width: display.width, height: display.height, quality: QUALITY_HIGH })) ??
+    undefined;
+  const audioTrack = s.keepAudio ? await input.getPrimaryAudioTrack().catch(() => null) : null;
+  const audioCodec = audioTrack
+    ? ((await getFirstEncodableAudioCodec(['aac'], {
+        numberOfChannels: audioTrack.numberOfChannels,
+        sampleRate: audioTrack.sampleRate,
+      })) ?? undefined)
+    : undefined;
+
   const canvas = new OffscreenCanvas(display.width, display.height);
   const ctx = canvas.getContext('2d')!;
   const anon = new Anonymizer();
@@ -185,6 +201,7 @@ export async function runVideo(
     video: {
       allowTransformationMetadata: false,
       forceTranscode: true,
+      codec: videoCodec,
       quality: QUALITY_HIGH,
       processedWidth: display.width,
       processedHeight: display.height,
@@ -205,7 +222,7 @@ export async function runVideo(
         return canvas;
       },
     },
-    audio: s.keepAudio ? { quality: QUALITY_HIGH } : { discard: true },
+    audio: s.keepAudio ? { codec: audioCodec, quality: QUALITY_HIGH } : { discard: true },
   });
   ctl.conversion = conversion;
 
