@@ -27,10 +27,19 @@ function message(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-// One job at a time keeps memory flat on phones; requests queue here.
-let queue: Promise<void> = Promise.resolve();
-function enqueue(task: () => Promise<void>): void {
-  queue = queue.then(task, task);
+/**
+ * Videos run one at a time (decoders and encoders are heavy on phones);
+ * photos queue separately, so a photo added during a long video is scanned
+ * between its frames instead of waiting for the whole video. The detector
+ * itself serializes the calls.
+ */
+let videoQueue: Promise<void> = Promise.resolve();
+let photoQueue: Promise<void> = Promise.resolve();
+function enqueueVideo(task: () => Promise<void>): void {
+  videoQueue = videoQueue.then(task, task);
+}
+function enqueuePhoto(task: () => Promise<void>): void {
+  photoQueue = photoQueue.then(task, task);
 }
 
 scope.onmessage = (ev: MessageEvent<Request>) => {
@@ -42,7 +51,7 @@ scope.onmessage = (ev: MessageEvent<Request>) => {
       return;
 
     case 'analyze-image':
-      enqueue(async () => {
+      enqueuePhoto(async () => {
         try {
           post({ type: 'progress', id: req.id, stage: 'load', done: 0, total: 1 });
           const d = await getDetector();
@@ -70,7 +79,8 @@ scope.onmessage = (ev: MessageEvent<Request>) => {
       return;
 
     case 'render-image':
-      enqueue(async () => {
+      // Rendering needs no detector: run straight away.
+      void (async () => {
         const img = images.get(req.id);
         if (!img) return post({ type: 'error', id: req.id, message: 'This photo is no longer loaded. Add it again.' });
         try {
@@ -86,7 +96,7 @@ scope.onmessage = (ev: MessageEvent<Request>) => {
           img.bitmap.close();
           images.delete(req.id);
         }
-      });
+      })();
       return;
 
     case 'drop-image': {
@@ -97,7 +107,7 @@ scope.onmessage = (ev: MessageEvent<Request>) => {
     }
 
     case 'video':
-      enqueue(async () => {
+      enqueueVideo(async () => {
         const ctl: VideoJobControl = { canceled: canceledEarly.delete(req.id) };
         if (ctl.canceled) return post({ type: 'canceled', id: req.id });
         videos.set(req.id, ctl);

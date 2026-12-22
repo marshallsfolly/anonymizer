@@ -1,6 +1,6 @@
 import type * as Ort from 'onnxruntime-web/wasm';
 import { mergeRegions, nms, touchesEdge } from './geometry';
-import { faceToHead, poseToHead, type PoseDetection } from './heads';
+import { faceToHead, hasHeadPoint, poseToHead, type PoseDetection } from './heads';
 import type { Box, DetailLevel, Region, Size } from './types';
 
 type OrtModule = typeof Ort;
@@ -18,6 +18,8 @@ export interface DetectOptions {
   threshold: number;
   padding: number;
   detail: DetailLevel;
+  /** Photos are scanned once, so the pose model also runs on tiles. */
+  photo?: boolean;
 }
 
 interface Candidate extends Box {
@@ -81,6 +83,8 @@ export class Detector {
   private canvas = new OffscreenCanvas(INPUT, INPUT);
   private ctx = this.canvas.getContext('2d', { willReadFrequently: true })!;
   private input = new Float32Array(3 * INPUT * INPUT);
+  /** Detection calls share buffers and sessions, so they run one at a time. */
+  private lock: Promise<unknown> = Promise.resolve();
 
   private constructor(
     private ort: OrtModule,
@@ -157,7 +161,13 @@ export class Detector {
    * model cannot see. Candidates touching the real frame edge get a lower
    * bar, because a face cut off by the frame scores lower than a whole one.
    */
-  async detect(src: CanvasImageSource, frame: Size, o: DetectOptions): Promise<Region[]> {
+  detect(src: CanvasImageSource, frame: Size, o: DetectOptions): Promise<Region[]> {
+    const run = this.lock.then(() => this.detectNow(src, frame, o));
+    this.lock = run.catch(() => undefined);
+    return run;
+  }
+
+  private async detectNow(src: CanvasImageSource, frame: Size, o: DetectOptions): Promise<Region[]> {
     const regions: Region[] = [];
     const full: Tile = { sx: 0, sy: 0, sw: frame.width, sh: frame.height };
 
@@ -167,10 +177,14 @@ export class Detector {
       for (const c of cands) regions.push(faceToHead(c, c.score, frame, o.padding));
     }
 
-    const poseTiles = o.detail === 'maximum' ? [full, ...tilesFor(frame, 'high')] : [full];
+    const poseTiles = o.detail === 'maximum' || o.photo ? [full, ...tilesFor(frame, 'high')] : [full];
     for (const tile of poseTiles) {
       const cands = await this.run(this.pose, src, tile, frame, o.threshold, KPTS);
       for (const c of cands) {
+        // A tile can cut a body apart: a torso, or arms alone, say nothing
+        // about where the head is. Tiles only add heads they can see; the
+        // full-frame pass places heads that are truly out of view.
+        if (tile !== full && !(c.kpts && hasHeadPoint(c.kpts))) continue;
         const r = poseToHead(c as PoseDetection, frame, o.padding);
         if (r && r.score >= o.threshold * 0.5) regions.push(r);
       }

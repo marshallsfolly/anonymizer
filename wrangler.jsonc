@@ -1,0 +1,9 @@
+{
+  // anonymizer.marshall.nexus: static assets only, no Worker code.
+  // Account and token come from the environment at deploy time.
+  "name": "anonymizer-marshall-nexus",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "anonymizer.marshall.nexus", "custom_domain": true }],
+  "observability": { "enabled": false }
+}

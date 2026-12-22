@@ -113,6 +113,8 @@ export async function runVideo(
     height: Math.max(2, Math.round((display.height * scanScale) / 2) * 2),
   };
   const toDisplay = display.width / scan.width;
+  const duration = await track.computeDuration().catch(() => totalFrames / fps);
+  post({ type: 'video-info', id, width: display.width, height: display.height, fps, frames: totalFrames, duration, backend: detector.backend });
 
   // Pass 1: scan.
   const sink = new CanvasSink(track, { width: scan.width, height: scan.height, fit: 'fill', poolSize: 2 });
@@ -120,7 +122,14 @@ export async function runVideo(
   const frames: Region[][] = [];
   const rate = new Rate();
   let lastPreview = 0;
-  let found = 0;
+  let maxHeads = 0;
+  let sentHits = 0;
+  const flushHits = () => {
+    const hits = new Uint8Array(frames.length - sentHits);
+    for (let i = sentHits; i < frames.length; i++) hits[i - sentHits] = frames[i].length ? 1 : 0;
+    post({ type: 'coverage', id, offset: sentHits, total: Math.max(frames.length, totalFrames), hits }, [hits.buffer]);
+    sentHits = frames.length;
+  };
   for await (const wc of sink.canvases()) {
     if (ctl.canceled) return;
     const regions = (await detector.detect(wc.canvas, scan, { threshold: s.threshold, padding: s.padding, detail: s.detail })).map(
@@ -128,7 +137,7 @@ export async function runVideo(
     );
     timestamps.push(wc.timestamp);
     frames.push(regions);
-    if (regions.length) found++;
+    maxHeads = Math.max(maxHeads, regions.length);
     rate.tick();
     const done = frames.length;
     const r = rate.perSecond;
@@ -136,16 +145,20 @@ export async function runVideo(
     const now = performance.now();
     if (now - lastPreview > PREVIEW_EVERY_MS) {
       lastPreview = now;
+      flushHits();
       const bmp = await preview(wc.canvas, regions, toDisplay);
       post({ type: 'preview', id, bitmap: bmp, regions: regions.length }, [bmp]);
     }
   }
   if (!frames.length) throw new Error('No frames could be decoded from this video.');
+  flushHits();
 
   // Track: link and fill across the timeline.
   progress({ stage: 'track', done: 0, total: 1 });
   const filled = fillTracks(frames, display, { fps, ...DEFAULT_TRACK_OPTIONS });
   const covered = filled.reduce((n, f) => n + (f.length ? 1 : 0), 0);
+  const finalHits = new Uint8Array(filled.map((f) => (f.length ? 1 : 0)));
+  post({ type: 'coverage', id, offset: 0, total: filled.length, hits: finalHits, final: true }, [finalHits.buffer]);
   progress({ stage: 'track', done: 1, total: 1 });
   if (ctl.canceled) return;
 
@@ -167,7 +180,8 @@ export async function runVideo(
     input,
     output,
     tracks: 'primary',
-    tags: {},
+    // No tags at all, and no creation time (the muxer would stamp the current time).
+    tags: { creationTime: null },
     video: {
       allowTransformationMetadata: false,
       forceTranscode: true,
@@ -221,6 +235,5 @@ export async function runVideo(
   }
   progress({ stage: 'encode', done: 1, total: 1 });
   const f = await out.file();
-  post({ type: 'done', id, file: new File([f], f.name, { type: 'video/mp4' }), covered, frames: frames.length, warnings });
-  void found;
+  post({ type: 'done', id, file: new File([f], f.name, { type: 'video/mp4' }), covered, frames: frames.length, maxHeads, warnings });
 }

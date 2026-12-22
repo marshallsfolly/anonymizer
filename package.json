@@ -11,6 +11,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.3.1",
+    "@fontsource/fragment-mono": "^5.3.1",
     "client-zip": "^2.6.0",
     "mediabunny": "^1.66.8",
     "onnxruntime-web": "^1.31.1"

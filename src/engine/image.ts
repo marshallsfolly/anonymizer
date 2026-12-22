@@ -42,7 +42,7 @@ export async function loadImage(file: File): Promise<LoadedImage> {
 export async function analyzeImage(img: LoadedImage, detector: Detector, s: Settings): Promise<Region[]> {
   // Photos are scanned once, so they always get at least the high tile pass.
   const detail = s.detail === 'standard' ? 'high' : s.detail;
-  return detector.detect(img.bitmap, img.size, { threshold: s.threshold, padding: s.padding, detail });
+  return detector.detect(img.bitmap, img.size, { threshold: s.threshold, padding: s.padding, detail, photo: true });
 }
 
 /** A small copy for the review screen. */

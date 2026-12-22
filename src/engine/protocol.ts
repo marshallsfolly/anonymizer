@@ -29,6 +29,9 @@ export type Response =
   | { type: 'load-progress'; loaded: number; total: number }
   | Progress
   | { type: 'preview'; id: string; bitmap: ImageBitmap; regions?: number }
+  /** Per-frame coverage for the strip: 1 where a head is covered. `final` replaces everything sent before. */
+  | { type: 'coverage'; id: string; offset: number; total: number; hits: Uint8Array; final?: boolean }
+  | { type: 'video-info'; id: string; width: number; height: number; fps: number; frames: number; duration: number; backend: string }
   | {
       type: 'analyzed';
       id: string;
@@ -46,6 +49,8 @@ export type Response =
       /** Heads covered (photo) or frames that needed covering (video). */
       covered: number;
       frames?: number;
+      /** Most heads in a single frame (video). */
+      maxHeads?: number;
       warnings: string[];
     }
   | { type: 'error'; id?: string; message: string }

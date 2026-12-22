@@ -95,6 +95,23 @@
             '';
           };
 
+          # Deploy the Nix-built site. Credentials come from the environment,
+          # never from the repository.
+          deploy = pkgs.writeShellApplication {
+            name = "anonymizer-deploy";
+            runtimeInputs = [ pkgs.wrangler ];
+            text = ''
+              : "''${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"
+              : "''${CLOUDFLARE_ACCOUNT_ID:?set CLOUDFLARE_ACCOUNT_ID}"
+              export WRANGLER_SEND_METRICS=false
+              work=$(mktemp -d)
+              trap 'rm -rf "$work"' EXIT
+              cp ${./wrangler.jsonc} "$work/wrangler.jsonc"
+              cd "$work"
+              wrangler deploy --assets ${site} "$@"
+            '';
+          };
+
           devShell = pkgs.mkShell {
             packages = [
               nodejs
@@ -130,13 +147,18 @@
         {
           packages = {
             default = site;
-            inherit models impeccable-engine;
+            inherit models impeccable-engine deploy;
+          };
+          apps.deploy = {
+            type = "app";
+            program = lib.getExe deploy;
           };
           devShells.default = devShell;
         };
     in
     {
       packages = forAll (pkgs: (perSystem pkgs).packages);
+      apps = forAll (pkgs: (perSystem pkgs).apps);
       devShells = forAll (pkgs: (perSystem pkgs).devShells);
     };
 }

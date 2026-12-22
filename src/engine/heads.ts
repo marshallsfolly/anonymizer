@@ -59,11 +59,21 @@ export function faceToHead(face: Box, score: number, frame: Size, padding: numbe
   const w = f.x2 - f.x1;
   const h = f.y2 - f.y1;
   const cx = (f.x1 + f.x2) / 2;
-  const halfW = w * 0.75 * padding;
+  // A frontal face box is about 0.8 wide per 1 tall. A narrower box is a
+  // face in profile, whose skull extends well behind it, on a side we can't
+  // tell from the box: widen symmetrically to cover both.
+  const aspect = w / h;
+  const profile = Math.max(0, 0.78 - aspect) * 2.2;
+  const halfW = w * (0.75 + profile) * padding;
   const top = f.y1 - h * 0.5 * padding;
   const bottom = f.y2 + h * 0.15 * padding;
   const region = { x1: cx - halfW, y1: top, x2: cx + halfW, y2: bottom };
   return { ...region, score, source: 'face', partial: touchesEdge(face, frame, Math.max(2, w * EDGE_BAND)) };
+}
+
+/** True when any of nose, eyes or ears is visible. */
+export function hasHeadPoint(k: Float32Array, kptThresh = 0.25): boolean {
+  return [NOSE, L_EYE, R_EYE, L_EAR, R_EAR].some((i) => k[i * 3 + 2] >= kptThresh);
 }
 
 const kx = (k: Float32Array, i: number) => k[i * 3];
@@ -106,7 +116,13 @@ export function poseToHead(p: PoseDetection, frame: Size, padding: number, kptTh
   const head = [NOSE, L_EYE, R_EYE, L_EAR, R_EAR].filter(vis);
   let cx: number;
   let cy: number;
-  if (head.length) {
+  const oneEar = vis(L_EAR) !== vis(R_EAR) ? (vis(L_EAR) ? L_EAR : R_EAR) : -1;
+  if (head.length && oneEar >= 0 && vis(NOSE)) {
+    // Profile: the face points are all in front of the skull, whose centre
+    // sits about over the ear.
+    cx = kx(k, oneEar);
+    cy = head.reduce((a, i) => a + ky(k, i), 0) / head.length - s * 0.15;
+  } else if (head.length) {
     cx = head.reduce((a, i) => a + kx(k, i), 0) / head.length;
     cy = head.reduce((a, i) => a + ky(k, i), 0) / head.length - s * 0.15;
   } else if (shoulders) {
@@ -117,8 +133,8 @@ export function poseToHead(p: PoseDetection, frame: Size, padding: number, kptTh
     cy = p.y1 + s * 0.6;
   }
 
-  const halfW = s * 0.62 * padding;
-  const halfH = s * 0.78 * padding;
+  const halfW = s * 0.68 * padding;
+  const halfH = s * 0.82 * padding;
   const region = { x1: cx - halfW, y1: cy - halfH, x2: cx + halfW, y2: cy + halfH };
   // Head points carry the score; with none visible the person score is
   // discounted, because the head may simply be out of frame.

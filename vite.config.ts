@@ -1,4 +1,5 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
@@ -39,7 +40,7 @@ function runtimeFiles(): Map<string, Buffer> {
 const contentType = (name: string) =>
   name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'text/javascript';
 
-/** Headers the app needs in dev too: isolation for threaded WASM, and the same CSP as production. */
+/** Headers the app needs in dev too: cross-origin isolation for threaded WASM. */
 const isolation = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
@@ -84,7 +85,8 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_, bundle) {
       const shell = ['/', ...Object.keys(bundle).filter((f) => !f.startsWith('ort/')).map((f) => `/${f}`)];
-      const version = Date.now().toString(36);
+      // Content-addressed: hashed bundle names change exactly when the shell does.
+      const version = createHash('sha256').update(shell.sort().join('\n')).digest('hex').slice(0, 12);
       const src = readFileSync(resolve('src/sw.js'), 'utf8')
         .replace('__SHELL__', JSON.stringify(shell))
         .replace('__VERSION__', JSON.stringify(version));

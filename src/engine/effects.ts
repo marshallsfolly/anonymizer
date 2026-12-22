@@ -129,8 +129,11 @@ export class Anonymizer {
           d[i + 1] = mg;
           d[i + 2] = mb;
         }
+        // Mostly luminance noise (shared by all channels) with a little per
+        // channel, so the blocks stay natural-looking rather than confetti.
+        const luma = (this.hash(x, y, 3) - 0.5) * 44;
         for (let c = 0; c < 3; c++) {
-          const v = d[i + c] + (this.hash(x, y, c) - 0.5) * 48;
+          const v = d[i + c] + luma + (this.hash(x, y, c) - 0.5) * 12;
           d[i + c] = Math.round(Math.min(255, Math.max(0, v)) / 17) * 17;
         }
         d[i + 3] = 255;

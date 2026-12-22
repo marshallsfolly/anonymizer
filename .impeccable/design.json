@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T01:42:15Z",
+  "title": "Design System: Anonymizer",
+  "extensions": {
+    "colorMeta": {
+      "international-orange": {
+        "role": "primary",
+        "displayName": "International Orange",
+        "canonical": "#ff4f00",
+        "tonalRamp": [
+          "#4a1700",
+          "#7a2600",
+          "#a83400",
+          "#d94300",
+          "#ff4f00",
+          "#ff7a3d",
+          "#ffb08a",
+          "#ffe3d6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "#111111",
+          "#262624",
+          "#3b3b39",
+          "#4b4b48",
+          "#7a7a76",
+          "#b9b9b4",
+          "#d2d2ce",
+          "#f2f2ef"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262624",
+          "#4b4b48",
+          "#7a7a76",
+          "#b9b9b4",
+          "#d2d2ce",
+          "#ebebe8",
+          "#f2f2ef",
+          "#ffffff"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d2d2ce"
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#4b4b48"
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "#ebebe8"
+      },
+      "stage": {
+        "role": "neutral",
+        "displayName": "Stage",
+        "canonical": "#161616"
+      },
+      "stage-ink": {
+        "role": "neutral",
+        "displayName": "Stage Ink",
+        "canonical": "#f2f2ef"
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper (dark)",
+        "canonical": "#111111"
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#f2f2ef"
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule (dark)",
+        "canonical": "#3b3b39"
+      },
+      "mute-dark": {
+        "role": "neutral",
+        "displayName": "Mute (dark)",
+        "canonical": "#b9b9b4"
+      },
+      "wash-dark": {
+        "role": "neutral",
+        "displayName": "Wash (dark)",
+        "canonical": "#262624"
+      },
+      "stage-dark": {
+        "role": "neutral",
+        "displayName": "Stage (dark)",
+        "canonical": "#000000"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Empty-stage headline and the How it works heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Brand mark and stage messages."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Primary and choose buttons, section terms."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Settings rows and explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Legends and hints."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "The board, counts, times and frame numbers."
+      },
+      "data-small": {
+        "displayName": "Data Small",
+        "purpose": "Meta lines, row actions, status lines."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All state transitions."
+      },
+      {
+        "name": "state",
+        "value": "140ms-200ms",
+        "purpose": "Colour changes on hover, selection and drag; none under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "720px"
+      },
+      {
+        "name": "narrow-bar",
+        "value": "900px"
+      },
+      {
+        "name": "how-two-col",
+        "value": "1000px"
+      },
+      {
+        "name": "how-one-col",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action that matters now, with a mono detail on the right.",
+      "html": "<button class=\"ds-primary\"><span>Anonymize 2 photos</span><span class=\"ds-mono\">7 heads</span></button>",
+      "css": ".ds-primary{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:320px;min-height:56px;padding:16px;background:#111;color:#fff;border:0;font:700 17px/1.3 'Host Grotesk Variable','Host Grotesk',system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-primary:hover{background:#ff4f00;color:#111}.ds-primary:focus-visible{outline:2px solid #ff4f00;outline-offset:2px}.ds-primary:active{transform:translateY(1px)}.ds-mono{font:400 15px 'Fragment Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Choose Files",
+      "kind": "button",
+      "refersTo": "button-choose",
+      "description": "The empty stage's action; the stage itself is the drop target.",
+      "html": "<button class=\"ds-choose\">Choose files</button>",
+      "css": ".ds-choose{background:#ff4f00;color:#111;border:0;min-height:48px;padding:12px 24px;font:700 17px/1.3 'Host Grotesk Variable','Host Grotesk',system-ui,sans-serif;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1)}.ds-choose:hover{background:#ff6a26}.ds-choose:focus-visible{outline:2px solid #111;outline-offset:2px}.ds-choose:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "Native radio group in square segments; selected is reversed.",
+      "html": "<div class=\"ds-seg\"><label class=\"ds-on\"><input type=\"radio\" name=\"e\" checked>Pixelate</label><label><input type=\"radio\" name=\"e\">Blur</label><label><input type=\"radio\" name=\"e\">Fill</label><label><input type=\"radio\" name=\"e\">Noise</label></div>",
+      "css": ".ds-seg{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #111;width:440px;font:400 15px 'Host Grotesk Variable','Host Grotesk',system-ui,sans-serif}.ds-seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;border-right:2px solid #111;cursor:pointer;color:#111}.ds-seg label:last-child{border-right:0}.ds-seg label:hover:not(.ds-on){background:#ebebe8}.ds-seg .ds-on{background:#111;color:#fff}.ds-seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.ds-seg label:has(input:focus-visible){outline:2px solid #ff4f00;outline-offset:2px}"
+    },
+    {
+      "name": "Settings Row",
+      "kind": "input",
+      "refersTo": "segment",
+      "description": "Label left, borderless native select right, divided by 1px rules.",
+      "html": "<div class=\"ds-row\"><label for=\"ds-s\">Sensitivity</label><select id=\"ds-s\" class=\"ds-select\"><option>High · finds more</option><option>Standard</option></select></div>",
+      "css": ".ds-row{display:flex;justify-content:space-between;align-items:center;width:440px;min-height:48px;border-top:1px solid #d2d2ce;border-bottom:1px solid #d2d2ce;font:400 15px 'Host Grotesk Variable','Host Grotesk',system-ui,sans-serif;color:#111}.ds-select{appearance:none;border:0;background:transparent;font:inherit;color:inherit;padding:8px 28px 8px 8px;text-align:right;cursor:pointer}.ds-select:hover{background:#ebebe8}.ds-select:focus-visible{outline:2px solid #ff4f00;outline-offset:2px}"
+    },
+    {
+      "name": "Board",
+      "kind": "custom",
+      "refersTo": "board-row-running",
+      "description": "Signature: files as rows on a departure board; the running row reversed in orange.",
+      "html": "<table class=\"ds-board\"><thead><tr><th>No.</th><th>File</th><th class=\"ds-r\">Heads</th><th>Status</th><th class=\"ds-r\">Left</th></tr></thead><tbody><tr><td>01</td><td>IMG_2041.jpg</td><td class=\"ds-r\">4</td><td>Ready to save</td><td class=\"ds-r\">—</td></tr><tr class=\"ds-run\"><td>02</td><td>plaza.mp4</td><td class=\"ds-r\">9 max</td><td>Scanning 41%</td><td class=\"ds-r\">1:43</td></tr><tr class=\"ds-wait\"><td>03</td><td>interview.mov</td><td class=\"ds-r\">—</td><td>Waiting</td><td class=\"ds-r\">6:29</td></tr></tbody></table>",
+      "css": ".ds-board{width:640px;border-collapse:collapse;border-top:2px solid #111;font:400 15px/1.45 'Fragment Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#111}.ds-board th{text-align:left;font-weight:500;padding:12px 12px 8px;border-bottom:1px solid #111}.ds-board td{padding:12px;border-bottom:1px solid #d2d2ce}.ds-board .ds-r{text-align:right}.ds-board .ds-run td{background:#ff4f00;font-weight:700;border-color:#ff4f00}.ds-board .ds-wait td{color:#4b4b48}"
+    },
+    {
+      "name": "Region Chip",
+      "kind": "chip",
+      "refersTo": "region-chip",
+      "description": "A covered head in review; dashed when switched off.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">H1</button> <button class=\"ds-chip ds-off\" aria-pressed=\"false\">H2</button>",
+      "css": ".ds-chip{min-width:44px;min-height:32px;padding:0 8px;background:#ff4f00;color:#111;border:0;font:400 13px 'Fragment Mono',ui-monospace,monospace;cursor:pointer}.ds-chip:hover{background:#ff6a26}.ds-chip:focus-visible{outline:2px solid #ff4f00;outline-offset:2px}.ds-chip.ds-off{background:transparent;outline:1px dashed #111;outline-offset:-1px}"
+    },
+    {
+      "name": "Row Action",
+      "kind": "button",
+      "refersTo": "board-row",
+      "description": "Underlined mono text button for per-row actions.",
+      "html": "<button class=\"ds-link\">Save</button> <button class=\"ds-link\">Run again</button>",
+      "css": ".ds-link{background:none;border:0;padding:4px 0;color:#111;font:400 13px 'Fragment Mono',ui-monospace,monospace;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;cursor:pointer}.ds-link:hover{text-decoration-color:#ff4f00}.ds-link:focus-visible{outline:2px solid #ff4f00;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board",
+    "overview": "Every file is a row that counts down to done, set in strict tabular columns, with the running row reversed in orange. The page reads the way a station board does: a stressed person glances at it and knows what is happening, what comes next, and how long it will take. Everything else stays out of the way: white paper, ink rules, one signal colour.\n\nThe world lends type, palette, density and one signature move; the controls are standard web controls. It refuses the upload-tool default (a dashed drop box, a blue button, a percentage bar), and it refuses station costume: no split-flap animation, no LED dot type, no departure-board kitsch. The board is a plain, accessible table.",
+    "keyCharacteristics": [
+      "White ground, ink structure, one International Orange for what is running, covered, or needs action.",
+      "Words in Host Grotesk; every number, and the whole board, in Fragment Mono with tabular figures.",
+      "Square corners everywhere; no shadows, no gradients.",
+      "A dark preview stage (the darkroom viewer) inside a light page; the whole system inverts under the system dark setting."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Orange marks exactly three things: what is running, what is covered, and what to do next. If an orange element is none of those, it is decoration and goes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Structure Rule",
+        "body": "Frames and section tops are 2px ink; dividers inside them are 1px rule. Nothing else draws a line.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Size Board Rule",
+        "body": "The board uses one text size for every row and its header; rank comes from weight and reversal only.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** set every number in Fragment Mono with tabular figures (#111111 on #ffffff, or #f2f2ef on #111111).",
+      "**Do** keep orange (#ff4f00) behind ink text only, never as text on paper.",
+      "**Do** use 2px ink frames for structure and 1px #d2d2ce rules for division.",
+      "**Do** keep corners square (0px) on every control.",
+      "**Do** pair every haptic with a visible change and a polite screen-reader announcement."
+    ],
+    "donts": [
+      "**Don't** add shadows, gradients, glass or glows.",
+      "**Don't** animate the board like a split-flap display or use LED-style type.",
+      "**Don't** introduce a second accent colour or blue links.",
+      "**Don't** set prose in Fragment Mono; mono is for data, times and file names.",
+      "**Don't** claim every face is found; the copy states what the tool does and what to check."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "ded8c56cad0956a20c0927f3a11e5c9320f183b752985d5e25820d8fdcb50f31"
+  }
+}

@@ -10,3 +10,5 @@ public/models
 .claude/
 *.log
 .DS_Store
+# Design-review screenshots: local only (may show test media).
+.impeccable/review/
