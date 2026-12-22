@@ -99,16 +99,30 @@
           # never from the repository.
           deploy = pkgs.writeShellApplication {
             name = "anonymizer-deploy";
-            runtimeInputs = [ pkgs.wrangler ];
+            runtimeInputs = [
+              pkgs.wrangler
+              pkgs.curl
+              pkgs.jq
+            ];
             text = ''
               : "''${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN}"
               : "''${CLOUDFLARE_ACCOUNT_ID:?set CLOUDFLARE_ACCOUNT_ID}"
               export WRANGLER_SEND_METRICS=false
+              host=anonymizer.marshall.nexus
+              service=anonymizer-marshall-nexus
               work=$(mktemp -d)
               trap 'rm -rf "$work"' EXIT
               cp ${./wrangler.jsonc} "$work/wrangler.jsonc"
               cd "$work"
               wrangler deploy --assets ${site} "$@"
+
+              api=https://api.cloudflare.com/client/v4
+              auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+              zone=$(curl -fsS -H "$auth" "$api/zones?name=marshall.nexus" | jq -r '.result[0].id')
+              curl -fsS -X PUT -H "$auth" -H 'Content-Type: application/json' \
+                "$api/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains" \
+                --data "{\"hostname\":\"$host\",\"service\":\"$service\",\"zone_id\":\"$zone\",\"environment\":\"production\"}" \
+                | jq -r 'if .success then "Custom domain: https://\(.result.hostname)" else error(.errors | tostring) end'
             '';
           };
 
