@@ -12,7 +12,7 @@
     <span class="claim"><span class="sq" aria-hidden="true"></span>Runs on this device. Nothing is uploaded.</span>
     {#if m.state === 'loading'}
       <span class="mono load" role="status">
-        Loading detector {m.total ? `${megabytes(m.loaded)} / ${megabytes(m.total)}` : ''}
+        {m.total && m.loaded >= m.total ? 'Detector starting' : `Loading detector ${m.total ? `${megabytes(m.loaded)} / ${megabytes(m.total)}` : ''}`}
         <span class="meter" aria-hidden="true"><i style:width="{pct}%"></i></span>
       </span>
     {:else if m.state === 'ready'}
