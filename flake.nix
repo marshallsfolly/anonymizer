@@ -132,6 +132,8 @@
               pkgs.importNpmLock.hooks.linkNodeModulesHook
               pkgs.wrangler
               pkgs.jq
+              # Promo video compositing and encoding.
+              pkgs.ffmpeg
               impeccable-engine
             ]
             ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.chromium ];
