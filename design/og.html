@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Source of public/og.png (1200x630). Render: impeccable shot design/og.html --viewport 1200x630 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'Host Grotesk'; src: url('../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Fragment Mono'; src: url('../node_modules/@fontsource/fragment-mono/files/fragment-mono-latin-400-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #111; }
+body { font-family: 'Host Grotesk', sans-serif; position: relative; }
+.mono { font-family: 'Fragment Mono', monospace; font-variant-numeric: tabular-nums; }
+.top { position: absolute; left: 64px; right: 64px; top: 48px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
+.claim { display: flex; align-items: center; gap: 12px; }
+.sq { width: 14px; height: 14px; background: #ff4f00; }
+.rule { position: absolute; left: 64px; right: 64px; top: 96px; border-top: 3px solid #111; }
+h1 { position: absolute; left: 60px; top: 132px; font-size: 118px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+.lede { position: absolute; left: 64px; top: 270px; width: 640px; font-size: 30px; line-height: 1.3; }
+.stage { position: absolute; right: 64px; top: 132px; width: 336px; height: 252px; background: #161616; overflow: hidden; }
+.board { position: absolute; left: 64px; right: 64px; bottom: 48px; border-top: 3px solid #111; }
+table { width: 100%; border-collapse: collapse; font-size: 21px; }
+th { text-align: left; font-weight: 400; padding: 12px 14px 9px; border-bottom: 1px solid #111; }
+td { padding: 12px 14px; border-bottom: 1px solid #d2d2ce; white-space: nowrap; }
+.r { text-align: right; }
+tr.run td { background: #ff4f00; font-weight: 700; border-color: #ff4f00; }
+</style>
+</head>
+<body>
+  <div class="top"><span class="claim"><span class="sq"></span>Runs on your device. Nothing is uploaded.</span><span class="mono">anonymizer.marshall.nexus</span></div>
+  <div class="rule"></div>
+  <h1>Anonymizer</h1>
+  <p class="lede">Find and destroy faces and heads in photos and video, frame by frame.</p>
+  <div class="stage">
+    <svg width="336" height="252" viewBox="0 0 336 252" xmlns="http://www.w3.org/2000/svg">
+      <rect width="336" height="252" fill="#1c1c1c"/>
+      <rect y="176" width="336" height="76" fill="#262626"/>
+      <g fill="#3a3a3a"><rect x="46" y="150" width="86" height="120" rx="30"/><rect x="190" y="160" width="96" height="110" rx="32"/></g>
+      <g fill="#ff4f00">
+        <rect x="58" y="62" width="20" height="20"/><rect x="80" y="62" width="20" height="20"/><rect x="102" y="62" width="18" height="20"/>
+        <rect x="54" y="84" width="24" height="20"/><rect x="80" y="84" width="20" height="20"/><rect x="102" y="84" width="22" height="20"/>
+        <rect x="54" y="106" width="24" height="20"/><rect x="80" y="106" width="20" height="20"/><rect x="102" y="106" width="22" height="20"/>
+        <rect x="58" y="128" width="20" height="20"/><rect x="80" y="128" width="20" height="20"/><rect x="102" y="128" width="18" height="20"/>
+      </g>
+      <g fill="#ff4f00" opacity="0.92">
+        <rect x="206" y="78" width="21" height="21"/><rect x="229" y="78" width="21" height="21"/><rect x="252" y="78" width="19" height="21"/>
+        <rect x="202" y="101" width="25" height="21"/><rect x="229" y="101" width="21" height="21"/><rect x="252" y="101" width="23" height="21"/>
+        <rect x="202" y="124" width="25" height="21"/><rect x="229" y="124" width="21" height="21"/><rect x="252" y="124" width="23" height="21"/>
+        <rect x="206" y="147" width="21" height="19"/><rect x="229" y="147" width="21" height="19"/><rect x="252" y="147" width="19" height="19"/>
+      </g>
+    </svg>
+  </div>
+  <div class="board mono">
+    <table>
+      <thead><tr><th>No.</th><th>File</th><th class="r">Frames</th><th class="r">Heads</th><th>Status</th><th class="r">Left</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>crowd-photo.jpg</td><td class="r">1</td><td class="r">23</td><td>Ready to save</td><td class="r">—</td></tr>
+        <tr class="run"><td>02</td><td>march-footage.mp4</td><td class="r">6,660</td><td class="r">12 max</td><td>Scanning 41%</td><td class="r">1:43</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
