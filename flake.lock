@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "impeccable": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797851645,
+        "narHash": "sha256-FJdXpDttlpSQFgkOvBeZpvJvGEdE8jAE2MJRmY8cLrs=",
+        "owner": "pbakaus",
+        "repo": "impeccable",
+        "rev": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pbakaus",
+        "ref": "skill-v4.13.20",
+        "repo": "impeccable",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1781577229,
+        "narHash": "sha256-lrp67w8AulE9Ks53n27I45ADSzbOCn4H+CNW1Ck8B+8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "567a49d1913ce81ac6e9582e3553dd90a955875f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "impeccable": "impeccable",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

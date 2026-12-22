@@ -1,0 +1,12 @@
+node_modules/
+dist/
+result
+result-*
+.wrangler/
+.direnv/
+# Model weights come from the Nix flake (hash-pinned), linked here by the dev shell.
+public/models
+# Third-party agent skills (impeccable) are installed locally, not vendored.
+.claude/
+*.log
+.DS_Store

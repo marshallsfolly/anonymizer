@@ -1,0 +1,26 @@
+{
+  "name": "anonymizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "client-zip": "^2.6.0",
+    "mediabunny": "^1.66.8",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.5"
+  }
+}
