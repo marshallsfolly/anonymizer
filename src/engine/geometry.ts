@@ -103,6 +103,16 @@ function mergeRegionsOnce(regions: Region[], iouThresh: number, containThresh: n
   return out;
 }
 
+/**
+ * Apply the visitor's size setting: scale each detected head around its
+ * centre. Regions the visitor drew by hand keep exactly the size drawn.
+ */
+export function sized(regions: Region[], percent: number): Region[] {
+  const k = percent / 100;
+  if (k === 1) return regions;
+  return regions.map((r) => (r.source === 'manual' ? r : { ...r, ...scaleAround(r, k) }));
+}
+
 /** Plain greedy non-maximum suppression over scored boxes (model output). */
 export function nms<T extends Box & { score: number }>(boxes: T[], thresh: number): T[] {
   const sorted = [...boxes].sort((a, b) => b.score - a.score);

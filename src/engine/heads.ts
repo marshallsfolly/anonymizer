@@ -54,7 +54,7 @@ export function restoreCutFace(face: Box, frame: Size): Box {
  * Grow a face box into a whole-head box: hair above, ears at the sides, chin
  * and jaw below. The result is unclipped; drawing clips it to the frame.
  */
-export function faceToHead(face: Box, score: number, frame: Size, padding: number): Region {
+export function faceToHead(face: Box, score: number, frame: Size, padding = 1): Region {
   const f = restoreCutFace(face, frame);
   const w = f.x2 - f.x1;
   const h = f.y2 - f.y1;
@@ -64,9 +64,10 @@ export function faceToHead(face: Box, score: number, frame: Size, padding: numbe
   // tell from the box: widen symmetrically to cover both.
   const aspect = w / h;
   const profile = Math.max(0, 0.78 - aspect) * 2.2;
-  const halfW = w * (0.75 + profile) * padding;
-  const top = f.y1 - h * 0.5 * padding;
-  const bottom = f.y2 + h * 0.15 * padding;
+  // Tight whole head at 100%: hair above, ears at the sides, chin below.
+  const halfW = w * (0.72 + profile) * padding;
+  const top = f.y1 - h * 0.42 * padding;
+  const bottom = f.y2 + h * 0.08 * padding;
   const region = { x1: cx - halfW, y1: top, x2: cx + halfW, y2: bottom };
   return { ...region, score, source: 'face', partial: touchesEdge(face, frame, Math.max(2, w * EDGE_BAND)) };
 }
@@ -89,7 +90,7 @@ const dist = (k: Float32Array, a: number, b: number) => Math.hypot(kx(k, a) - kx
  * position from the visible head points, else above the shoulders, else the
  * top of the person box.
  */
-export function poseToHead(p: PoseDetection, frame: Size, padding: number, kptThresh = 0.25): Region | null {
+export function poseToHead(p: PoseDetection, frame: Size, padding = 1, kptThresh = 0.25): Region | null {
   const k = p.kpts;
   const vis = (i: number) => kc(k, i) >= kptThresh;
   const pw = p.x2 - p.x1;
@@ -133,8 +134,8 @@ export function poseToHead(p: PoseDetection, frame: Size, padding: number, kptTh
     cy = p.y1 + s * 0.6;
   }
 
-  const halfW = s * 0.68 * padding;
-  const halfH = s * 0.82 * padding;
+  const halfW = s * 0.65 * padding;
+  const halfH = s * 0.8 * padding;
   const region = { x1: cx - halfW, y1: cy - halfH, x2: cx + halfW, y2: cy + halfH };
   // Head points carry the score; with none visible the person score is
   // discounted, because the head may simply be out of frame.

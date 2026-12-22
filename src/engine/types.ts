@@ -32,8 +32,8 @@ export interface Settings {
   fill: string;
   /** Detection confidence floor, 0..1. Lower finds more. */
   threshold: number;
-  /** Head padding multiplier on top of the head estimate. */
-  padding: number;
+  /** Head box size as a percentage of the whole-head estimate (60..160). */
+  size: number;
   detail: DetailLevel;
   keepAudio: boolean;
 }
@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shape: 'rounded',
   fill: '#111111',
   threshold: 0.25,
-  padding: 1.15,
+  size: 100,
   detail: 'high',
   keepAudio: true,
 };

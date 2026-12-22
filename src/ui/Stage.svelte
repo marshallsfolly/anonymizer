@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Anonymizer } from '../engine/effects';
+  import { sized } from '../engine/geometry';
   import type { Region } from '../engine/types';
   import { engine, type Job } from '../lib/engine.svelte';
   import { megabytes } from '../lib/format';
@@ -41,7 +42,7 @@
     const j = job;
     const st = engine.settings;
     // Track the fields the drawing depends on.
-    void [size.w, size.h, j?.regions, j?.off, st.effect, st.blocks, st.shape, st.fill, rubber];
+    void [size.w, size.h, j?.regions, j?.off, st.effect, st.blocks, st.shape, st.fill, st.size, rubber];
     if (!c || !pic || !j || !size.w) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     c.width = Math.round(size.w * dpr);
@@ -71,7 +72,7 @@
       const k = f.w / j.width;
       ctx.font = `12px ${getComputedStyle(c).getPropertyValue('--mono') || 'monospace'}`;
       ctx.textBaseline = 'top';
-      j.regions.forEach((r, i) => {
+      sized(j.regions, st.size).forEach((r, i) => {
         const on = !j.off.includes(i);
         const x = f.x + r.x1 * k;
         const y = f.y + r.y1 * k;
@@ -117,8 +118,9 @@
 
   function hit(p: { x: number; y: number }): number {
     if (!job) return -1;
-    for (let i = job.regions.length - 1; i >= 0; i--) {
-      const r = job.regions[i];
+    const shown = sized(job.regions, engine.settings.size);
+    for (let i = shown.length - 1; i >= 0; i--) {
+      const r = shown[i];
       if (p.x >= r.x1 && p.x <= r.x2 && p.y >= r.y1 && p.y <= r.y2) return i;
     }
     return -1;

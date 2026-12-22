@@ -2,6 +2,7 @@
   import type { EffectKind } from '../engine/types';
   import { engine } from '../lib/engine.svelte';
   import Segmented from './Segmented.svelte';
+import Stepper from './Stepper.svelte';
 
   const s = engine.settings;
   const graded = $derived(s.effect === 'pixelate' || s.effect === 'blur');
@@ -12,97 +13,83 @@
     { value: 'fill', label: 'Fill' },
     { value: 'noise', label: 'Noise' },
   ];
-
-  const MIN_BLOCKS = 4;
-  const MAX_BLOCKS = 16;
 </script>
 
 <div class="settings">
   <Segmented legend="Effect" name="effect" options={effects} bind:value={s.effect} />
 
-  <dl class="rows">
+  <div class="rows">
     {#if graded}
-      <div class="row">
-        <dt id="strength-label">Strength</dt>
-        <dd>
-          <div class="stepper" role="group" aria-labelledby="strength-label">
-            <button
-              type="button"
-              aria-label="Fewer blocks (stronger)"
-              disabled={s.blocks <= MIN_BLOCKS}
-              onclick={() => (s.blocks = Math.max(MIN_BLOCKS, s.blocks - 1))}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
-            </button>
-            <output class="mono">{s.blocks} blocks</output>
-            <button
-              type="button"
-              aria-label="More blocks (weaker)"
-              disabled={s.blocks >= MAX_BLOCKS}
-              onclick={() => (s.blocks = Math.min(MAX_BLOCKS, s.blocks + 1))}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
-            </button>
-          </div>
-        </dd>
-      </div>
+      <Stepper
+        id="strength"
+        label="Strength"
+        bind:value={s.blocks}
+        min={4}
+        max={16}
+        format={(v) => `${v} blocks`}
+        lessLabel="Fewer blocks (stronger)"
+        moreLabel="More blocks (weaker)"
+      />
     {/if}
+    <Stepper
+      id="size"
+      label="Size"
+      bind:value={s.size}
+      min={60}
+      max={160}
+      step={10}
+      format={(v) => `${v}%`}
+      lessLabel="Smaller boxes"
+      moreLabel="Larger boxes"
+    />
     <div class="row">
-      <dt><label for="shape">Shape</label></dt>
-      <dd>
+      <span class="k"><label for="shape">Shape</label></span>
+      <span class="v">
         <select id="shape" bind:value={s.shape}>
           <option value="rounded">Rounded</option>
           <option value="ellipse">Oval</option>
           <option value="rect">Box</option>
         </select>
-      </dd>
+      </span>
     </div>
     <div class="row">
-      <dt><label for="cover">Cover</label></dt>
-      <dd>
-        <select id="cover" bind:value={s.padding}>
-          <option value={1.15}>Whole head</option>
-          <option value={1.45}>Generous</option>
-        </select>
-      </dd>
-    </div>
-    <div class="row">
-      <dt><label for="sens">Sensitivity</label></dt>
-      <dd>
+      <span class="k"><label for="sens">Sensitivity</label></span>
+      <span class="v">
         <select id="sens" bind:value={s.threshold}>
           <option value={0.35}>Standard</option>
           <option value={0.25}>High · finds more</option>
           <option value={0.15}>Highest · finds most</option>
         </select>
-      </dd>
+      </span>
     </div>
     <div class="row">
-      <dt><label for="detail">Detail</label></dt>
-      <dd>
+      <span class="k"><label for="detail">Detail</label></span>
+      <span class="v">
         <select id="detail" bind:value={s.detail}>
           <option value="standard">Fast</option>
           <option value="high">High · small faces</option>
           <option value="maximum">Maximum · crowds</option>
         </select>
-      </dd>
+      </span>
     </div>
     <div class="row">
-      <dt><label for="audio">Audio</label></dt>
-      <dd>
+      <span class="k"><label for="audio">Audio</label></span>
+      <span class="v">
         <select id="audio" bind:value={() => (s.keepAudio ? 'keep' : 'remove'), (v) => (s.keepAudio = v === 'keep')}>
           <option value="keep">Keep</option>
           <option value="remove">Remove</option>
         </select>
-      </dd>
+      </span>
     </div>
     <div class="row">
-      <dt>Metadata</dt>
-      <dd class="fixed">Always removed</dd>
+      <span class="k">Metadata</span>
+      <span class="v fixed">Always removed</span>
     </div>
-  </dl>
+  </div>
   <p class="hint">
     {#if graded}Detail is destroyed before the effect is drawn, so it can't be reversed.{/if}
-    Changes apply to photos when you save them and to videos you add next.
+    Size 100% covers the whole head; smaller can leave hair, ears or the jaw edge showing. Changes apply to photos when
+    you save them and to videos you add next.
   </p>
 </div>
 
@@ -119,11 +106,8 @@
     min-height: 48px;
     border-bottom: var(--divide);
   }
-  dt {
+  .k {
     font-size: var(--t-m);
-  }
-  dd {
-    margin: 0;
   }
   .fixed {
     padding-right: var(--s1);
@@ -151,38 +135,6 @@
   option {
     color: #111;
     background: #fff;
-  }
-  .stepper {
-    display: flex;
-    align-items: center;
-    border: var(--frame);
-  }
-  .stepper button {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 36px;
-  }
-  .stepper button:hover:not(:disabled) {
-    background: var(--wash);
-  }
-  .stepper button:disabled {
-    opacity: 0.35;
-  }
-  .stepper svg {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    stroke-width: 2;
-    fill: none;
-  }
-  .stepper output {
-    min-width: 9ch;
-    text-align: center;
-    border-left: var(--frame);
-    border-right: var(--frame);
-    padding: 0 var(--s2);
-    line-height: 36px;
   }
   .hint {
     margin-top: var(--s3);

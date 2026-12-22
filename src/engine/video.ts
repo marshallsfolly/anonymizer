@@ -16,6 +16,7 @@ import { Anonymizer } from './effects';
 import { outputName } from './image';
 import { createOutput } from './opfs';
 import type { Progress, Response } from './protocol';
+import { sized } from './geometry';
 import { DEFAULT_TRACK_OPTIONS, fillTracks } from './tracker';
 import type { Region, Settings, Size } from './types';
 
@@ -134,7 +135,7 @@ export async function runVideo(
   };
   for await (const wc of sink.canvases()) {
     if (ctl.canceled) return;
-    const regions = (await detector.detect(wc.canvas, scan, { threshold: s.threshold, padding: s.padding, detail: s.detail })).map(
+    const regions = (await detector.detect(wc.canvas, scan, { threshold: s.threshold, detail: s.detail })).map(
       (r) => ({ ...r, x1: r.x1 * toDisplay, y1: r.y1 * toDisplay, x2: r.x2 * toDisplay, y2: r.y2 * toDisplay }),
     );
     timestamps.push(wc.timestamp);
@@ -148,7 +149,7 @@ export async function runVideo(
     if (now - lastPreview > PREVIEW_EVERY_MS) {
       lastPreview = now;
       flushHits();
-      const bmp = await preview(wc.canvas, regions, toDisplay);
+      const bmp = await preview(wc.canvas, sized(regions, s.size), toDisplay);
       post({ type: 'preview', id, bitmap: bmp, regions: regions.length }, [bmp]);
     }
   }

@@ -16,8 +16,8 @@
       <dt>Whole heads</dt>
       <dd>
         A face detector finds faces, including small ones in crowds. A body-pose detector places heads the face detector
-        can't see: people turned away, in profile, looking down, or cut off by the edge of the frame. Each head is
-        covered with room to spare.
+        can't see: people turned away, in profile, looking down, or cut off by the edge of the frame. Each whole head
+        is covered, and Size makes the boxes smaller or larger.
       </dd>
     </div>
     <div>

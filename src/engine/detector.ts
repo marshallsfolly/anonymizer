@@ -16,7 +16,6 @@ export type Backend = 'webgpu' | 'wasm';
 
 export interface DetectOptions {
   threshold: number;
-  padding: number;
   detail: DetailLevel;
   /** Photos are scanned once, so the pose model also runs on tiles. */
   photo?: boolean;
@@ -174,7 +173,7 @@ export class Detector {
     const faceTiles = [full, ...tilesFor(frame, o.detail)];
     for (const tile of faceTiles) {
       const cands = await this.run(this.face, src, tile, frame, o.threshold, 0);
-      for (const c of cands) regions.push(faceToHead(c, c.score, frame, o.padding));
+      for (const c of cands) regions.push(faceToHead(c, c.score, frame));
     }
 
     const poseTiles = o.detail === 'maximum' || o.photo ? [full, ...tilesFor(frame, 'high')] : [full];
@@ -185,7 +184,7 @@ export class Detector {
         // about where the head is. Tiles only add heads they can see; the
         // full-frame pass places heads that are truly out of view.
         if (tile !== full && !(c.kpts && hasHeadPoint(c.kpts))) continue;
-        const r = poseToHead(c as PoseDetection, frame, o.padding);
+        const r = poseToHead(c as PoseDetection, frame);
         if (r && r.score >= o.threshold * 0.5) regions.push(r);
       }
     }

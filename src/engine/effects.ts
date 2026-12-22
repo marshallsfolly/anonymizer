@@ -1,4 +1,4 @@
-import { intersect } from './geometry';
+import { intersect, sized } from './geometry';
 import type { Region, Settings, Size } from './types';
 
 type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
@@ -41,7 +41,7 @@ export class Anonymizer {
 
   /** Draw every region onto `ctx`, which already holds the frame. */
   apply(ctx: Ctx2D, frame: Size, regions: Region[], s: Settings): void {
-    for (const r of regions) this.applyOne(ctx, frame, r, s);
+    for (const r of sized(regions, s.size)) this.applyOne(ctx, frame, r, s);
   }
 
   private applyOne(ctx: Ctx2D, frame: Size, r: Region, s: Settings): void {
